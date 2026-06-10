@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>合规智训 · 私有成绩看板 | 创作者专属汇总</title>
+    <!-- Google Fonts & 字体优化 -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(145deg, #f0f5fe 0%, #e9f0fa 100%);
+            color: #1a2c3e;
+            padding: 2rem 1.5rem;
+            min-height: 100vh;
+        }
+
+        .app-container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* 创意头部 */
+        .hero {
+            background: rgba(255,255,255,0.7);
+            backdrop-filter: blur(12px);
+            border-radius: 2.5rem;
+            padding: 2rem 2.2rem;
+            margin-bottom: 2.5rem;
+            box-shadow: 0 20px 35px -12px rgba(0,0,0,0.08);
+            border: 1px solid rgba(255,255,255,0.6);
+            position: relative;
+            overflow: hidden;
+        }
+        .hero::before {
+            content: "⚖️";
+            font-size: 160px;
+            opacity: 0.08;
+            position: absolute;
+            right: -20px;
+            bottom: -40px;
+            pointer-events: none;
+        }
+        .hero h1 {
+            font-size: 2.2rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #1D3557, #2B5F8A);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .hero-tag {
+            font-size: 1rem;
+            background: #eef2ff;
+            display: inline-block;
+            padding: 0.3rem 1rem;
+            border-radius: 40px;
+            font-weight: 500;
+            color: #1e4a76;
+            margin-top: 12px;
+        }
+
+        /* 双栏布局 左侧培训+试题区 右侧面板 (但右侧面板创作者才可见) */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1fr 340px;
+            gap: 1.8rem;
+        }
+
+        .training-card, .quiz-card {
+            background: white;
+            border-radius: 2rem;
+            box-shadow: 0 12px 28px rgba(0,0,0,0.05);
+            padding: 1.5rem 2rem;
+            border: 1px solid #eef2f9;
+            margin-bottom: 1.8rem;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            border-left: 6px solid #3b82f6;
+            padding-left: 1rem;
+            margin-bottom: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .training-content {
+            background: #f8fafd;
+            border-radius: 1.2rem;
+            padding: 1.3rem 1.6rem;
+            line-height: 1.6;
+            color: #1e2f3f;
+            font-size: 0.98rem;
+            border: 1px solid #e2edf7;
+        }
+
+        .question-item {
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px dashed #e1eaf1;
+        }
+        .question-text {
+            font-weight: 600;
+            font-size: 1.05rem;
+            margin-bottom: 0.8rem;
+        }
+        .option-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem;
+            margin: 0.8rem 0 0.3rem;
+        }
+        .option-label {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            background: #fafcff;
+            padding: 0.5rem 0.8rem;
+            border-radius: 60px;
+            transition: 0.1s;
+        }
+        .option-label:hover {
+            background: #eef3fc;
+        }
+        input[type="radio"], input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: #3b82f6;
+        }
+        textarea {
+            width: 100%;
+            border-radius: 1rem;
+            border: 1px solid #cddfe7;
+            padding: 0.8rem;
+            font-family: inherit;
+            font-size: 0.9rem;
+            resize: vertical;
+        }
+        .submit-area {
+            margin-top: 1.8rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .btn {
+            border: none;
+            background: #1e3a5f;
+            color: white;
+            font-weight: 600;
+            padding: 0.8rem 1.8rem;
+            border-radius: 40px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .btn-primary {
+            background: #2563eb;
+        }
+        .btn-primary:hover {
+            background: #1e40af;
+            transform: scale(0.97);
+        }
+        .btn-outline {
+            background: transparent;
+            border: 1px solid #3b82f6;
+            color: #2563eb;
+        }
+        .score-badge {
+            background: #eef2ff;
+            padding: 0.4rem 1.2rem;
+            border-radius: 40px;
+            font-weight: 600;
+            color: #1e4a76;
+        }
+
+        /* 创作者后台面板 (特殊样式，仅创作者可见) */
+        .admin-panel {
+            background: rgba(255,255,255,0.96);
+            backdrop-filter: blur(2px);
+            border-radius: 2rem;
+            padding: 1.5rem;
+            box-shadow: 0 20px 30px -12px rgba(0,0,0,0.12);
+            border: 2px solid #cadef0;
+            height: fit-content;
+            position: sticky;
+            top: 1.5rem;
+            transition: all 0.2s;
+        }
+        .admin-header {
+            font-weight: 800;
+            font-size: 1.3rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border-bottom: 2px solid #cbdde9;
+            padding-bottom: 0.8rem;
+            margin-bottom: 1.2rem;
+            color: #0f2b3b;
+        }
+        .score-list {
+            max-height: 500px;
+            overflow-y: auto;
+        }
+        .score-entry {
+            background: #f8fafc;
+            border-radius: 1rem;
+            padding: 0.8rem;
+            margin-bottom: 0.8rem;
+            font-size: 0.85rem;
+            border-left: 4px solid #3b82f6;
+        }
+        .score-entry span {
+            font-weight: 700;
+            color: #075985;
+        }
+        .empty-message {
+            color: #7f8c8d;
+            text-align: center;
+            padding: 2rem;
+            font-style: italic;
+        }
+        .admin-stats {
+            background: #e6f0ff;
+            border-radius: 1.2rem;
+            padding: 0.7rem;
+            margin-top: 1rem;
+            text-align: center;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        /* 答题者个人成绩浮层/卡片 (每个人只能看到自己的最新成绩) */
+        .personal-score-card {
+            background: #fff7e8;
+            border-radius: 1.5rem;
+            padding: 0.8rem 1.2rem;
+            margin-top: 1rem;
+            border: 1px solid #ffe2b5;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .personal-score-label {
+            font-weight: 600;
+            color: #b45309;
+        }
+
+        /* 创作者切换按钮（模拟创作者登录/身份） */
+        .creator-toggle {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            z-index: 1000;
+            background: #1e2f3f;
+            color: white;
+            border-radius: 40px;
+            padding: 8px 18px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            cursor: pointer;
+            box-shadow: 0 6px 14px rgba(0,0,0,0.1);
+            backdrop-filter: blur(4px);
+            transition: 0.2s;
+            border: none;
+        }
+        .creator-toggle:hover {
+            background: #2c4f6e;
+        }
+
+        .toast-msg {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #1e293b;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 100px;
+            font-size: 0.85rem;
+            z-index: 1100;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+
+        @media (max-width: 880px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+            .admin-panel {
+                position: relative;
+                top: 0;
+            }
+            .creator-toggle {
+                bottom: 12px;
+                right: 12px;
+            }
+        }
+        .creator-badge {
+            background: #2c3e66;
+            color: white;
+            border-radius: 20px;
+            padding: 2px 10px;
+            font-size: 0.7rem;
+            margin-left: 10px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <div class="hero">
+        <h1><i class="fas fa-gavel"></i> 合规砺剑 · 智训平台 <span style="font-size:0.9rem; background:#ffffffaa; border-radius:40px; padding:2px 12px;">AI 动态命题</span></h1>
+        <div class="hero-tag">
+            <i class="fas fa-calendar-alt"></i> 本月培训主题：数据隐私 & 反腐败新规
+        </div>
+        <p style="margin-top: 14px; font-size: 0.9rem; color:#2c4b6e;">✍️ 提交答卷后 AI 即时评分 · 答题者仅见个人成绩 · 创作者后台汇总全体得分</p>
+    </div>
+
+    <div class="dashboard-grid">
+        <!-- 左侧：培训内容 + 考试区域 (所有参训人员可见) -->
+        <div>
+            <div class="training-card">
+                <div class="section-title">
+                    <i class="fas fa-book-open"></i> 本月合规精要
+                </div>
+                <div class="training-content" id="trainingMaterial"></div>
+            </div>
+            <div class="quiz-card" id="quizSection">
+                <div class="section-title">
+                    <i class="fas fa-pen-alt"></i> 能力测评 · AI 实时出卷
+                </div>
+                <div id="questionsContainer">加载题目中...</div>
+                <div class="submit-area">
+                    <button class="btn btn-primary" id="submitQuizBtn"><i class="fas fa-check-double"></i> 提交答卷 · AI 评分</button>
+                    <div id="latestScoreDisplay" class="score-badge"><i class="fas fa-chart-line"></i> 待测评</div>
+                </div>
+                <!-- 答题者个人成绩展示区（仅展示当前学员最近一次成绩） -->
+                <div id="personalScoreArea" class="personal-score-card" style="display: none;">
+                    <span><i class="fas fa-user-check"></i> 您的最近考核成绩：</span>
+                    <strong id="personalScoreValue" style="font-size:1.2rem;">--</strong>
+                    <span style="font-size:0.7rem;">(AI评分，客观+主观)</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 右侧：培训后台成绩看板 (创作者可见，汇总所有答题者得分) -->
+        <div id="adminPanelWrapper" style="display: none;">
+            <div class="admin-panel">
+                <div class="admin-header">
+                    <i class="fas fa-user-lock"></i> 创作者后台 · 成绩总览
+                    <i class="fas fa-chart-simple" style="margin-left:auto;"></i>
+                </div>
+                <div id="scoreBoardList" class="score-list">
+                    <div class="empty-message"><i class="fas fa-chalkboard-user"></i> 暂无提交记录，等待答题者提交</div>
+                </div>
+                <div id="adminStats" class="admin-stats"></div>
+            </div>
+        </div>
+    </div>
+    <div class="footer-note">
+        <i class="fas fa-shield-alt"></i> 每月培训动态命题 · 创作者身份可汇总全部参训者成绩 | 每位学员仅见个人成绩
+    </div>
+</div>
+
+<button id="creatorModeBtn" class="creator-toggle"><i class="fas fa-crown"></i> 创作者入口 (查看汇总)</button>
+<div id="toastMsg" class="toast-msg"></div>
+
+<script>
+    // ----------------------------- 1. 培训内容数据 (本期合规汇编) ------------------------------------
+    const trainingContentData = {
+        title: "2026年6月合规必修：数据隐私与反腐败",
+        sections: [
+            "📘 GDPR 核心原则：数据最小化、目的限制、透明性。处理个人数据必须获得明确同意或合法利益。",
+            "📌 反腐败关键点：严禁任何形式的商业贿赂，礼品招待需符合公司政策（单次价值＜200元）。",
+            "⚙️ 数据主体权利：访问权、删除权（被遗忘权）、数据可携权。企业应当在30天内响应请求。",
+            "🔐 内部举报机制：员工可通过保密渠道报告违规行为，打击报复属于严重违纪。",
+            "🧾 第三方风险：与代理商合作前必须进行尽职调查，合同中嵌入反腐败条款。"
+        ],
+        keyHighlights: "今年FCPA执法重点聚焦医疗、科技行业，加强第三方管控。"
+    };
+
+    // 全局数据: 存储所有提交记录（创作者后台可见汇总）
+    let allSubmissions = [];        // 存储 { name, score, maxScore, timestamp, detailsPreview, fullDetails }
+    // 本地存储模拟持久化，以便刷新后创作者仍可查看历史 (为了方便，使用localStorage)
+    function loadSubmissionsFromStorage() {
+        const stored = localStorage.getItem("compliance_submissions_all");
+        if (stored) {
+            try {
+                allSubmissions = JSON.parse(stored);
+            } catch(e) { allSubmissions = []; }
+        } else {
+            allSubmissions = [];
+        }
+    }
+    function saveSubmissionsToStorage() {
+        localStorage.setItem("compliance_submissions_all", JSON.stringify(allSubmissions));
+    }
+
+    // 当前登录学员的标识：用sessionStorage存储当前学员最近一次提交的成绩和个人姓名（用于展示个人成绩）
+    // 为了每个答题者只能看到自己的成绩，我们为每个浏览器会话保存当前“答题者身份”，第一次提交时记录姓名，并在个人区域展示最新成绩
+    let currentTraineeName = localStorage.getItem("current_trainee_name") || "";
+    let currentTraineeLastScore = null;   // 存储 { score, maxScore, timestamp }
+
+    // 更新当前学员的个人成绩展示
+    function updatePersonalScoreDisplay() {
+        const personalDiv = document.getElementById("personalScoreArea");
+        const personalValueSpan = document.getElementById("personalScoreValue");
+        if (!personalDiv || !personalValueSpan) return;
+        if (currentTraineeName && currentTraineeLastScore) {
+            personalDiv.style.display = "flex";
+            personalValueSpan.innerText = `${currentTraineeLastScore.score} / ${currentTraineeLastScore.maxScore}`;
+        } else {
+            // 尝试从localStorage中读取本学员最近一次成绩 (基于姓名)
+            if (currentTraineeName) {
+                const storedScores = localStorage.getItem(`personal_score_${currentTraineeName}`);
+                if (storedScores) {
+                    try {
+                        const last = JSON.parse(storedScores);
+                        currentTraineeLastScore = last;
+                        personalValueSpan.innerText = `${last.score} / ${last.maxScore}`;
+                        personalDiv.style.display = "flex";
+                    } catch(e) { personalDiv.style.display = "none"; }
+                } else {
+                    personalDiv.style.display = "none";
+                }
+            } else {
+                personalDiv.style.display = "none";
+            }
+        }
+    }
+
+    // 保存当前学员的个人成绩（独立存储）
+    function saveCurrentTraineeScore(scoreObj) {
+        if (!currentTraineeName) return;
+        localStorage.setItem(`personal_score_${currentTraineeName}`, JSON.stringify(scoreObj));
+        currentTraineeLastScore = scoreObj;
+        updatePersonalScoreDisplay();
+    }
+
+    // ---------- 题目生成引擎 (基于培训内容) ----------
+    function generateQuestionsFromTraining() {
+        return [
+            { id: "q1", type: "single", text: "根据本月合规培训内容，GDPR 原则中“数据最小化”指的是？", options: ["A. 收集尽可能多的用户数据以提升服务", "B. 只收集与处理目的直接相关且必要的数据", "C. 数据必须加密存储", "D. 每年必须删除所有数据"], correct: "B", score: 5 },
+            { id: "q2", type: "single", text: "依据培训中的反腐败要点，向客户提供的礼品或招待单次价值不得超过多少？", options: ["A. 500元", "B. 200元", "C. 无限制，只需登记", "D. 1000元"], correct: "B", score: 5 },
+            { id: "q3", type: "multi", text: "以下哪些属于培训中提到数据主体的权利？（多选）", options: ["访问权", "被遗忘权（删除权）", "数据可携权", "无条件获取报酬权"], correct: ["访问权", "被遗忘权（删除权）", "数据可携权"], score: 5 },
+            { id: "q4", type: "multi", text: "根据合规材料，与第三方代理商合作时应采取哪些措施？", options: ["进行尽职调查", "合同中写入反腐败条款", "忽视小代理商的背景", "只口头要求合规即可"], correct: ["进行尽职调查", "合同中写入反腐败条款"], score: 5 },
+            { id: "q5", type: "essay", text: "假设你是合规官，请结合本月培训内容（数据隐私和反腐败），阐述在日常工作中如何平衡业务效率与合规要求？（不少于30字）", correctKeywords: ["数据最小化", "反腐败", "尽调", "透明度", "风险评估"], maxScore: 20, score: 20 }
+        ];
+    }
+
+    let currentQuestions = [];
+
+    // 渲染考题
+    function renderQuiz(questions) {
+        const container = document.getElementById('questionsContainer');
+        if (!questions.length) { container.innerHTML = '<div>出题失败</div>'; return; }
+        let html = '';
+        questions.forEach((q, idx) => {
+            html += `<div class="question-item" data-qid="${q.id}">`;
+            html += `<div class="question-text"><strong>${idx+1}. ${q.text}</strong> <span style="font-size:0.7rem; background:#eef2ff; border-radius:20px; padding:2px 8px;">${q.type==='essay'?'主观题':(q.type==='multi'?'多选题':'单选题')} ${q.score}分</span></div>`;
+            if (q.type === 'single' || q.type === 'multi') {
+                const inputType = q.type === 'single' ? 'radio' : 'checkbox';
+                const nameAttr = q.type === 'single' ? `q_${q.id}` : `q_${q.id}_cb`;
+                html += `<div class="option-group">`;
+                q.options.forEach(opt => {
+                    const inputId = `${q.id}_${opt.replace(/\s/g,'')}`;
+                    html += `<label class="option-label" for="${inputId}">
+                                <input type="${inputType}" name="${nameAttr}" value="${opt.replace(/"/g, '&quot;')}" id="${inputId}" data-qid="${q.id}">
+                                <span>${opt}</span>
+                             </label>`;
+                });
+                html += `</div>`;
+            } else if (q.type === 'essay') {
+                html += `<textarea rows="3" placeholder="请在此输入您的合规见解（AI将语义评分）..." class="essay-textarea" data-qid="${q.id}"></textarea>`;
+            }
+            html += `</div>`;
+        });
+        container.innerHTML = html;
+    }
+
+    function collectAnswers(questions) {
+        const answers = {};
+        questions.forEach(q => {
+            if (q.type === 'single') {
+                const selected = document.querySelector(`input[name="q_${q.id}"]:checked`);
+                answers[q.id] = selected ? selected.value : null;
+            } else if (q.type === 'multi') {
+                const checkedBoxes = document.querySelectorAll(`input[name="q_${q.id}_cb"]:checked`);
+                answers[q.id] = Array.from(checkedBoxes).map(cb => cb.value);
+            } else if (q.type === 'essay') {
+                const textarea = document.querySelector(`textarea[data-qid="${q.id}"]`);
+                answers[q.id] = textarea ? textarea.value : '';
+            }
+        });
+        return answers;
+    }
+
+    // AI评分
+    function aiGrading(questions, answers) {
+        let totalScore = 0, maxTotal = 0;
+        for (let q of questions) {
+            maxTotal += q.score;
+            let earned = 0;
+            const userAns = answers[q.id];
+            if (q.type === 'single') {
+                earned = (userAns && userAns === q.correct) ? q.score : 0;
+            } else if (q.type === 'multi') {
+                if (userAns && Array.isArray(userAns)) {
+                    const correctSet = new Set(q.correct);
+                    let matchCount = userAns.filter(a => correctSet.has(a)).length;
+                    if (matchCount === q.correct.length && userAns.length === q.correct.length) earned = q.score;
+                    else if (matchCount > 0) earned = (matchCount / q.correct.length) * q.score;
+                    else earned = 0;
+                } else earned = 0;
+            } else if (q.type === 'essay') {
+                let essay = (userAns || '').trim();
+                if (essay.length === 0) earned = 0;
+                else {
+                    let keywordScore = 0;
+                    const lower = essay.toLowerCase();
+                    (q.correctKeywords || []).forEach(kw => { if(lower.includes(kw.toLowerCase())) keywordScore += 3; });
+                    let lengthBonus = essay.length >= 80 ? 5 : (essay.length >= 30 ? 2 : 0);
+                    earned = Math.min(keywordScore + lengthBonus, q.score);
+                    earned = Math.floor(earned * 10) / 10;
+                }
+            }
+            totalScore += earned;
+        }
+        return { totalScore, maxTotal };
+    }
+
+    // 提交主逻辑
+    function handleSubmit() {
+        let traineeName = currentTraineeName;
+        if (!traineeName) {
+            const nameInput = prompt("请填写您的姓名/工号（用于记录成绩，且仅您个人可见）:", "合规学员");
+            if (!nameInput || nameInput.trim() === "") { showToast("需要填写姓名才能提交", 2000); return; }
+            traineeName = nameInput.trim();
+            currentTraineeName = traineeName;
+            localStorage.setItem("current_trainee_name", traineeName);
+            // 动态创建姓名显示提示
+        }
+        if (!currentQuestions.length) { showToast("试题加载中，请稍后", 1500); return; }
+        const answers = collectAnswers(currentQuestions);
+        // 简单验证客观题是否作答
+        let missing = false;
+        for (let q of currentQuestions) {
+            if (q.type !== 'essay') {
+                const ans = answers[q.id];
+                if (!ans || (Array.isArray(ans) && ans.length === 0)) { missing = true; break; }
+            }
+        }
+        if (missing) { showToast("请完成所有客观题后再提交", 2000); return; }
+        const { totalScore, maxTotal } = aiGrading(currentQuestions, answers);
+        const record = {
+            name: traineeName,
+            score: totalScore,
+            maxScore: maxTotal,
+            timestamp: new Date().toLocaleString(),
+            detailsPreview: `得分 ${totalScore}/${maxTotal}`
+        };
+        // 加入全局汇总数组
+        allSubmissions.unshift(record);
+        saveSubmissionsToStorage();
+        // 更新当前学员的个人成绩
+        const scoreObj = { score: totalScore, maxScore: maxTotal, timestamp: new Date().toLocaleString() };
+        saveCurrentTraineeScore(scoreObj);
+        // 刷新创作者后台 (如果当前创作者模式可见)
+        if (isCreatorModeVisible) {
+            updateAdminPanel();
+        }
+        showToast(`✅ AI评分完成！ 您的得分: ${totalScore} / ${maxTotal}`, 3000);
+        const scoreDisplay = document.getElementById('latestScoreDisplay');
+        if (scoreDisplay) scoreDisplay.innerHTML = `<i class="fas fa-chart-simple"></i> 本次得分: ${totalScore} / ${maxTotal}`;
+        // 更新个人展示区
+        updatePersonalScoreDisplay();
+    }
+
+    // 创作者后台渲染
+    function updateAdminPanel() {
+        const listContainer = document.getElementById('scoreBoardList');
+        const statsContainer = document.getElementById('adminStats');
+        if (!listContainer) return;
+        if (allSubmissions.length === 0) {
+            listContainer.innerHTML = `<div class="empty-message"><i class="fas fa-chalkboard-user"></i> 暂无提交记录，答题者提交后汇总显示</div>`;
+            if(statsContainer) statsContainer.innerHTML = '';
+            return;
+        }
+        let html = '';
+        let totalScoreSum = 0;
+        allSubmissions.forEach((rec, idx) => {
+            totalScoreSum += rec.score;
+            html += `<div class="score-entry">
+                        <div><i class="fas fa-user-circle"></i> <span>${escapeHtml(rec.name)}</span>  ·  ${rec.timestamp}</div>
+                        <div style="font-size:1rem; margin-top:5px;"><strong>${rec.score} / ${rec.maxScore}</strong> 分</div>
+                        <div style="font-size:0.7rem; color:#2c5a73;">${rec.detailsPreview}</div>
+                    </div>`;
+        });
+        listContainer.innerHTML = html;
+        const avgScore = (totalScoreSum / allSubmissions.length).toFixed(1);
+        if(statsContainer) statsContainer.innerHTML = `<i class="fas fa-chart-line"></i> 总参训人数: ${allSubmissions.length} &nbsp;| 平均分: ${avgScore} / ${allSubmissions[0]?.maxScore || 40}`;
+    }
+
+    function escapeHtml(str) { return str.replace(/[&<>]/g, function(m){ if(m==='&') return '&amp;'; if(m==='<') return '&lt;'; if(m==='>') return '&gt;'; return m;});}
+    function showToast(msg, time) { const toast = document.getElementById('toastMsg'); toast.textContent = msg; toast.style.opacity = '1'; setTimeout(() => { toast.style.opacity = '0'; }, time); }
+
+    // 创作者模式状态 (默认关闭，即普通学员看不到后台)
+    let isCreatorModeVisible = false;
+    function toggleCreatorMode() {
+        const adminWrapper = document.getElementById('adminPanelWrapper');
+        if (!adminWrapper) return;
+        if (isCreatorModeVisible) {
+            adminWrapper.style.display = 'none';
+            isCreatorModeVisible = false;
+            showToast("已退出创作者模式，后台面板隐藏", 1500);
+        } else {
+            // 创作者身份验证简单：输入密码（模拟创作者认证，只有创作者能看后台）
+            const pwd = prompt("🔐 创作者验证：请输入后台访问密码", "");
+            if (pwd === "creator2026") {   // 预设密码，创作者知晓
+                adminWrapper.style.display = 'block';
+                isCreatorModeVisible = true;
+                updateAdminPanel();  // 刷新汇总数据
+                showToast("创作者模式已启用，可查看全体学员成绩汇总", 2000);
+            } else {
+                showToast("密码错误，无法查看后台成绩看板", 1800);
+            }
+        }
+    }
+
+    // 页面渲染培训内容
+    function renderTraining() {
+        const trainingDiv = document.getElementById('trainingMaterial');
+        if (trainingDiv) {
+            let html = `<div style="font-weight:600; margin-bottom:12px;"><i class="fas fa-cubes"></i> ${trainingContentData.title}</div><ul style="margin-left:1.2rem; list-style-type:square;">`;
+            trainingContentData.sections.forEach(s => { html += `<li style="margin:8px 0;">${s}</li>`; });
+            html += `</ul><div style="background:#eef3fc; border-radius:16px; padding:8px 12px; margin-top:12px;"><i class="fas fa-microphone-alt"></i> 🔍 重点提示：${trainingContentData.keyHighlights}</div>`;
+            trainingDiv.innerHTML = html;
+        }
+    }
+
+    function init() {
+        renderTraining();
+        currentQuestions = generateQuestionsFromTraining();
+        renderQuiz(currentQuestions);
+        loadSubmissionsFromStorage();
+        // 加载当前学员信息及个人成绩
+        const storedName = localStorage.getItem("current_trainee_name");
+        if(storedName) {
+            currentTraineeName = storedName;
+            const storedScore = localStorage.getItem(`personal_score_${currentTraineeName}`);
+            if(storedScore) {
+                try {
+                    currentTraineeLastScore = JSON.parse(storedScore);
+                } catch(e) {}
+            }
+        }
+        updatePersonalScoreDisplay();
+        // 默认后台不可见
+        document.getElementById('adminPanelWrapper').style.display = 'none';
+        document.getElementById('submitQuizBtn').addEventListener('click', handleSubmit);
+        document.getElementById('creatorModeBtn').addEventListener('click', toggleCreatorMode);
+    }
+    init();
+</script>
+</body>
+</html>
